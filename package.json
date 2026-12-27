@@ -1,0 +1,59 @@
+{
+  "name": "pg-mcp-guard",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Hardened read-only PostgreSQL / Supabase MCP server with AST SQL validation, secret redaction, kill switch, RLS migrations, and atomic quota RPC.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "pg-mcp-guard": "./dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc && node -e \"import('node:fs').then(fs=>{const f='dist/cli/index.js';const c=fs.readFileSync(f,'utf8');if(!c.startsWith('#!'))fs.writeFileSync(f,'#!/usr/bin/env node\\n'+c);fs.chmodSync(f,0o755);})\"",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "migrate": "tsx scripts/migrate.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "postgres",
+    "supabase",
+    "security",
+    "rls",
+    "sql-ast",
+    "guardrails"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "commander": "^14.0.3",
+    "pg": "^8.23.1",
+    "pgsql-ast-parser": "^12.0.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@eslint/js": "^9.24.0",
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.23.1",
+    "@vitest/coverage-v8": "^3.2.4",
+    "eslint": "^9.24.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.31.0",
+    "vitest": "^3.2.4"
+  }
+}
