@@ -1,7 +1,5 @@
 # safe-postgres-mcp
 
-[![CI](https://github.com/mchrzuszcz/safe-postgres-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/mchrzuszcz/safe-postgres-mcp/actions/workflows/ci.yml)
-
 Read-only PostgreSQL and Supabase MCP server that blocks mutations, enforces Row Level Security (RLS), caps rows, and stops runaway queries.
 
 ## What Problem This Solves
