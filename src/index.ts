@@ -37,6 +37,15 @@ export type {
 export { PgExecutor, type PgExecutorOptions } from "./db/pg-executor.js";
 
 export {
+  describeSchemaTable,
+  listAllowedSchemas,
+  listSchemaTables,
+  type ColumnSummary,
+  type TableDescription,
+  type TableSummary,
+} from "./db/introspection.js";
+
+export {
   createPgGuardMcpServer,
   startPgGuardStdioServer,
   type PgGuardServerDeps,
