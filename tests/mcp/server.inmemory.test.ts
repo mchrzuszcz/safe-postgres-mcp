@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { GuardPolicyEngine, PgRpcQuotaStore } from "../../src/guard/policy.js";
-import { createPgGuardMcpServer } from "../../src/mcp/server.js";
+import { createSafePostgresMcpServer } from "../../src/mcp/server.js";
 import { PgliteExecutor } from "../helpers/pglite-executor.js";
 
 const cleanups: Array<() => Promise<void>> = [];
@@ -19,7 +19,7 @@ async function setupServer(options: { maxCalls?: number; maxViolations?: number 
     maxConsecutiveViolations: options.maxViolations ?? 2,
   });
 
-  const server = createPgGuardMcpServer({
+  const server = createSafePostgresMcpServer({
     executor,
     policy,
     actorId: "inmemory-agent",
@@ -58,7 +58,7 @@ afterEach(async () => {
   }
 });
 
-describe("pg-mcp-guard in-memory MCP server", () => {
+describe("safe-postgres-mcp in-memory MCP server", () => {
   it("runs all 5 tools with RLS enforcement and handles errors and kill switch", async () => {
     const { client, policy } = await setupServer({ maxCalls: 20, maxViolations: 2 });
 

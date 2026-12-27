@@ -44,7 +44,7 @@ const POLICY_VIOLATION_CODES = new Set([
   "FUNCTION_BLOCKED",
 ]);
 
-export interface PgGuardServerDeps {
+export interface SafePostgresMcpDeps {
   executor: SqlExecutor;
   policy: GuardPolicyEngine;
   actorId?: string;
@@ -61,9 +61,9 @@ function isPolicyViolation(err: unknown): boolean {
 /**
  * Create a hardened read-only PostgreSQL MCP server exposing 5 guarded tools.
  */
-export function createPgGuardMcpServer(deps: PgGuardServerDeps): McpServer {
+export function createSafePostgresMcpServer(deps: SafePostgresMcpDeps): McpServer {
   const server = new McpServer(
-    { name: "pg-mcp-guard", version: "0.1.0" },
+    { name: "safe-postgres-mcp", version: "0.1.0" },
     { instructions: SERVER_INSTRUCTIONS },
   );
 
@@ -293,7 +293,7 @@ export interface StartStdioConfig {
 /**
  * Boot a PgExecutor-backed MCP server over stdio transport.
  */
-export async function startPgGuardStdioServer(
+export async function startSafePostgresStdioServer(
   config: StartStdioConfig,
 ): Promise<void> {
   const executor = new PgExecutor({ connectionString: config.databaseUrl });
@@ -307,7 +307,7 @@ export async function startPgGuardStdioServer(
     allowedSchemas: config.allowedSchemas ?? ["public"],
   });
 
-  const server = createPgGuardMcpServer({
+  const server = createSafePostgresMcpServer({
     executor,
     policy,
     actorId: config.actorId,

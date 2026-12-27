@@ -46,8 +46,8 @@ export {
 } from "./db/introspection.js";
 
 export {
-  createPgGuardMcpServer,
-  startPgGuardStdioServer,
-  type PgGuardServerDeps,
+  createSafePostgresMcpServer,
+  startSafePostgresStdioServer,
+  type SafePostgresMcpDeps,
   type StartStdioConfig,
 } from "./mcp/server.js";

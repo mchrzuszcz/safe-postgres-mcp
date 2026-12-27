@@ -16,7 +16,7 @@ function parseJson(result: {
   return JSON.parse(text) as Record<string, unknown>;
 }
 
-describe("pg-mcp-guard stdio integration (PGlite)", () => {
+describe("safe-postgres-mcp stdio integration (PGlite)", () => {
   it("exposes 5 read-only tools, enforces AST/schema/function guards, and trips quota", async () => {
     const transport = new StdioClientTransport({
       command: TSX_BIN,
@@ -34,7 +34,7 @@ describe("pg-mcp-guard stdio integration (PGlite)", () => {
     });
 
     const client = new Client(
-      { name: "pg-mcp-guard-test-client", version: "0.1.0" },
+      { name: "safe-postgres-mcp-test-client", version: "0.1.0" },
       { capabilities: {} },
     );
 

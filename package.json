@@ -1,8 +1,8 @@
 {
-  "name": "pg-mcp-guard",
+  "name": "safe-postgres-mcp",
   "version": "0.1.0",
   "type": "module",
-  "description": "Hardened read-only PostgreSQL / Supabase MCP server with AST SQL validation, secret redaction, kill switch, RLS migrations, and atomic quota RPC.",
+  "description": "Read-only PostgreSQL/Supabase MCP server that blocks mutations, enforces RLS, caps rows, and stops runaway queries.",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -12,7 +12,7 @@
     }
   },
   "bin": {
-    "pg-mcp-guard": "./dist/cli/index.js"
+    "safe-postgres-mcp": "./dist/cli/index.js"
   },
   "scripts": {
     "build": "tsc && node -e \"import('node:fs').then(fs=>{const f='dist/cli/index.js';const c=fs.readFileSync(f,'utf8');if(!c.startsWith('#!'))fs.writeFileSync(f,'#!/usr/bin/env node\\n'+c);fs.chmodSync(f,0o755);})\"",

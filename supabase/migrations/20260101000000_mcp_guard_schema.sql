@@ -1,4 +1,4 @@
--- pg-mcp-guard baseline schema for PostgreSQL 16+, Supabase, and PGlite.
+-- safe-postgres-mcp baseline schema for PostgreSQL 16+, Supabase, and PGlite.
 -- Provides atomic quota reservation, audit logging, and a sample multi-tenant RLS table.
 
 CREATE TABLE IF NOT EXISTS public.mcp_quota_usage (

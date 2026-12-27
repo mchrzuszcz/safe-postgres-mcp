@@ -1,6 +1,6 @@
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { GuardPolicyEngine, PgRpcQuotaStore } from "../../src/guard/policy.js";
-import { createPgGuardMcpServer } from "../../src/mcp/server.js";
+import { createSafePostgresMcpServer } from "../../src/mcp/server.js";
 import { PgliteExecutor } from "./pglite-executor.js";
 
 async function main() {
@@ -22,7 +22,7 @@ async function main() {
     maxConsecutiveViolations: 3,
   });
 
-  const server = createPgGuardMcpServer({
+  const server = createSafePostgresMcpServer({
     executor,
     policy,
     actorId: "stdio-test-agent",

@@ -1,7 +1,7 @@
 import { program } from "commander";
 import { formatSafeError } from "../guard/redactor.js";
 import { validateReadOnlySql } from "../guard/sql-guard.js";
-import { startPgGuardStdioServer } from "../mcp/server.js";
+import { startSafePostgresStdioServer } from "../mcp/server.js";
 
 function parseSchemas(raw?: string): string[] {
   if (!raw) return ["public"];
@@ -12,7 +12,7 @@ function parseSchemas(raw?: string): string[] {
 }
 
 program
-  .name("pg-mcp-guard")
+  .name("safe-postgres-mcp")
   .version("0.1.0")
   .description(
     "Hardened read-only PostgreSQL / Supabase MCP server with AST SQL validation and RLS support.",
@@ -51,7 +51,7 @@ program
         process.exit(1);
       }
       try {
-        await startPgGuardStdioServer({
+        await startSafePostgresStdioServer({
           databaseUrl,
           allowedSchemas: parseSchemas(options.schemas),
           maxRows: Number.parseInt(options.maxRows, 10),
