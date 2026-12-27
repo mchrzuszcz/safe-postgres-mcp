@@ -64,7 +64,7 @@ node dist/cli/index.js check-sql "SELECT id FROM public.documents LIMIT 10"
 node dist/cli/index.js check-sql "DROP TABLE public.documents"
 
 # Start stdio MCP server
-DATABASE_URL="postgresql://..." node dist/cli/index.js mcp --schemas public --max-rows 100 --timeout-ms 5000 --pg-quota-rpc
+DATABASE_URL="postgresql://..." node dist/cli/index.js mcp --schemas public --max-rows 100 --timeout-ms 5000 --role mcp_reader --pg-quota-rpc
 ```
 
 ## MCP Client Configuration

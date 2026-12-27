@@ -42,7 +42,7 @@
     "commander": "^14.0.3",
     "pg": "^8.23.1",
     "pgsql-ast-parser": "^12.0.2",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

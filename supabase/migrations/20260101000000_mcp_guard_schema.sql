@@ -49,6 +49,8 @@ CREATE OR REPLACE FUNCTION public.atomic_quota_reserve(
 )
 RETURNS TABLE(allowed BOOLEAN, used INTEGER, remaining INTEGER)
 LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_used INTEGER;
@@ -125,3 +127,5 @@ $$;
 
 GRANT USAGE ON SCHEMA public TO mcp_reader;
 GRANT SELECT ON TABLE public.documents TO mcp_reader;
+REVOKE ALL ON FUNCTION public.atomic_quota_reserve(TEXT, TEXT, TIMESTAMPTZ, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.atomic_quota_reserve(TEXT, TEXT, TIMESTAMPTZ, INTEGER) TO mcp_reader;

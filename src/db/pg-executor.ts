@@ -38,10 +38,14 @@ export class PgExecutor implements SqlExecutor {
     const client = await this.pool.connect();
     const timeoutMs = Math.max(100, Math.min(Math.trunc(options.statementTimeoutMs), 60_000));
     const safeSchemas = options.allowedSchemas.map((s) => validateIdentifier(s, "schema"));
+    const safeRole = options.role !== undefined ? validateIdentifier(options.role, "role") : undefined;
 
     try {
       await client.query("BEGIN TRANSACTION READ ONLY");
       await client.query(`SET LOCAL statement_timeout = '${timeoutMs}'`);
+      if (safeRole !== undefined) {
+        await client.query(`SET LOCAL ROLE ${safeRole}`);
+      }
       if (safeSchemas.length > 0) {
         await client.query(`SET LOCAL search_path = ${safeSchemas.join(", ")}`);
       }

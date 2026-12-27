@@ -94,7 +94,7 @@ describe("pg-mcp-guard stdio integration (PGlite)", () => {
       );
       expect(plan.plan).toBeTruthy();
 
-      // query_readonly #1 (allowed)
+      // query_readonly #1 (allowed, strictly tenant-scoped via SET LOCAL ROLE mcp_reader + FORCE RLS)
       const q1 = parseJson(
         (await client.callTool({
           name: "query_readonly",
@@ -102,7 +102,10 @@ describe("pg-mcp-guard stdio integration (PGlite)", () => {
         })) as { isError?: boolean; content: Array<{ type: string; text?: string }> },
       );
       expect(q1.notice).toContain("untrusted");
-      expect(q1.rowCount).toBe(3);
+      expect(q1.rowCount).toBe(2);
+      const titles = (q1.rows as Array<{ title: string }>).map((r) => r.title);
+      expect(titles).toEqual(["Alpha Runbook", "Alpha Metrics"]);
+      expect(JSON.stringify(q1.rows)).not.toContain("Beta Secret");
 
       // query_readonly #2 (blocked mutation, consumes quota #2)
       const blocked = (await client.callTool({

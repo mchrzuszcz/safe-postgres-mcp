@@ -36,6 +36,7 @@ export interface PgGuardServerDeps {
   policy: GuardPolicyEngine;
   actorId?: string;
   tenantId?: string;
+  role?: string;
   statementTimeoutMs?: number;
   maxRows?: number;
 }
@@ -96,6 +97,7 @@ export function createPgGuardMcpServer(deps: PgGuardServerDeps): McpServer {
     statementTimeoutMs,
     allowedSchemas,
     ...(deps.tenantId !== undefined ? { tenantId: deps.tenantId } : {}),
+    ...(deps.role !== undefined ? { role: deps.role } : {}),
   };
 
   const resolveAllowedSchema = (schema?: string): string => {
@@ -396,6 +398,7 @@ export interface StartStdioConfig {
   usePgQuotaRpc?: boolean;
   actorId?: string;
   tenantId?: string;
+  role?: string;
 }
 
 /**
@@ -420,6 +423,7 @@ export async function startPgGuardStdioServer(
     policy,
     actorId: config.actorId,
     tenantId: config.tenantId,
+    role: config.role,
     statementTimeoutMs: config.statementTimeoutMs,
     maxRows: config.maxRows,
   });

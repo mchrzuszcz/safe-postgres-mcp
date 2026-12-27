@@ -43,5 +43,20 @@ describe.skipIf(!DATABASE_URL)("live PostgreSQL integration", () => {
     expect((await quota.reserve(actor, "query_readonly")).allowed).toBe(true);
     expect((await quota.reserve(actor, "query_readonly")).allowed).toBe(true);
     expect((await quota.reserve(actor, "query_readonly")).allowed).toBe(false);
+
+    // Verify SET LOCAL ROLE mcp_reader enforces FORCE RLS on live PostgreSQL.
+    await executor.queryDirect(
+      "INSERT INTO public.documents (tenant_id, title, body) VALUES ('ci-a', 'Doc A', 'body a'), ('ci-b', 'Doc B', 'body b')",
+    );
+    const scoped = await executor.runReadOnly(
+      (tx) => tx.query<{ title: string }>("SELECT title FROM public.documents ORDER BY id"),
+      {
+        statementTimeoutMs: 3000,
+        allowedSchemas: ["public"],
+        role: "mcp_reader",
+        tenantId: "ci-a",
+      },
+    );
+    expect(scoped.rows.map((r) => r.title)).toEqual(["Doc A"]);
   });
 });

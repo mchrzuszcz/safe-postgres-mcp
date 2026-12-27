@@ -60,10 +60,14 @@ export class PgliteExecutor implements SqlExecutor {
   ): Promise<T> {
     const timeoutMs = Math.max(100, Math.min(Math.trunc(options.statementTimeoutMs), 60_000));
     const safeSchemas = options.allowedSchemas.map((s) => validateIdentifier(s, "schema"));
+    const safeRole = options.role !== undefined ? validateIdentifier(options.role, "role") : undefined;
 
     await this.db.query("BEGIN TRANSACTION READ ONLY");
     try {
       await this.db.query(`SET LOCAL statement_timeout = '${timeoutMs}'`);
+      if (safeRole !== undefined) {
+        await this.db.query(`SET LOCAL ROLE ${safeRole}`);
+      }
       if (safeSchemas.length > 0) {
         await this.db.query(`SET LOCAL search_path = ${safeSchemas.join(", ")}`);
       }

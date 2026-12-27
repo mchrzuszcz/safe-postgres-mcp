@@ -27,6 +27,7 @@ async function main() {
     policy,
     actorId: "stdio-test-agent",
     tenantId,
+    role: "mcp_reader",
     statementTimeoutMs: 5000,
     maxRows: 10,
   });

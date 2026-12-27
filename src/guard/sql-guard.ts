@@ -175,6 +175,20 @@ function inspectAstNode(
         );
       }
 
+      // Block unqualified system catalog relations (pg_roles, pg_settings, pg_stat_activity, etc.)
+      // because PostgreSQL resolves pg_catalog implicitly even when search_path excludes it.
+      if (
+        schemaName === undefined &&
+        tableName !== undefined &&
+        tableName.startsWith("pg_") &&
+        !allowedSchemas.has("pg_catalog")
+      ) {
+        throw new GuardError(
+          "SCHEMA_FORBIDDEN",
+          `Access to system catalog relation '${tableName}' is forbidden by policy.`,
+        );
+      }
+
       if (tableName !== undefined) {
         referencedTables.add(schemaName ? `${schemaName}.${tableName}` : tableName);
       }

@@ -32,6 +32,7 @@ program
   .option("--pg-quota-rpc", "Use public.atomic_quota_reserve RPC for quota tracking.")
   .option("--actor-id <id>", "Actor identifier for quota tracking.", "default-agent")
   .option("--tenant-id <id>", "Optional app.tenant_id RLS session value.")
+  .option("--role <name>", "Optional non-privileged PostgreSQL role enforced via SET LOCAL ROLE.")
   .action(
     async (options: {
       databaseUrl?: string;
@@ -42,6 +43,7 @@ program
       pgQuotaRpc?: boolean;
       actorId: string;
       tenantId?: string;
+      role?: string;
     }) => {
       const databaseUrl = options.databaseUrl ?? process.env.DATABASE_URL;
       if (!databaseUrl) {
@@ -58,6 +60,7 @@ program
           usePgQuotaRpc: Boolean(options.pgQuotaRpc),
           actorId: options.actorId,
           tenantId: options.tenantId,
+          role: options.role,
         });
       } catch (err) {
         console.error("Error:", formatSafeError(err, [databaseUrl]));

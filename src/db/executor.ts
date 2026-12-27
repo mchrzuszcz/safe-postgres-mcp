@@ -14,6 +14,7 @@ export interface ReadOnlyTxOptions {
   statementTimeoutMs: number;
   allowedSchemas: readonly string[];
   tenantId?: string;
+  role?: string;
 }
 
 /**
