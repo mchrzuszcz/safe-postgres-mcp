@@ -1,6 +1,7 @@
 # safe-postgres-mcp
 
 [![CI](https://github.com/mchrzuszcz/safe-postgres-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/mchrzuszcz/safe-postgres-mcp/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/%40mchrzuszcz%2Fsafe-postgres-mcp)](https://www.npmjs.com/package/@mchrzuszcz/safe-postgres-mcp)
 
 Read-only PostgreSQL and Supabase MCP server that blocks mutations, enforces Row Level Security (RLS), caps rows, and stops runaway queries.
 
@@ -21,6 +22,14 @@ You want Claude Code, Cursor, or Codex to inspect your database schema, run read
 | Runaway queries or loops | `SELECT * FROM huge_table` with no `LIMIT`, or 1000 calls in a loop | Wraps every `SELECT` in an enforced row limit, runs inside a `statement_timeout`, reserves quota via an atomic SQL RPC, and trips a kill switch after repeated violations. |
 | Cross-tenant leakage or leaked secrets | Querying a multi-tenant table as a superuser, or triggering a DB connection error | Executes inside `BEGIN TRANSACTION READ ONLY` with `SET LOCAL ROLE mcp_reader` (so `FORCE RLS` applies), always rolls back, and strips passwords/tokens from error messages. |
 
+## Why Not Just Use X?
+
+| Option | Tradeoff vs `safe-postgres-mcp` |
+| --- | --- |
+| Archived `@modelcontextprotocol/server-postgres` | Unmaintained and offers no SQL AST guard, no `SET LOCAL ROLE` / `FORCE RLS` enforcement, no automatic row cap, no quota or kill switch, and no error secret redaction. |
+| Official Supabase MCP | Built for broader project management, including DDL and write operations. `safe-postgres-mcp` is a dedicated read-only query sandbox with AST blocking, row caps, an atomic quota RPC, and a kill switch. |
+| A plain `READ ONLY` PostgreSQL user alone | Still allows `pg_*` system catalog reads, unbounded `SELECT *` scans, and `EXPLAIN ANALYZE`. It also provides no per-actor rate limit or kill switch, and raw driver errors can leak connection strings or secrets. |
+
 ## What You Can Use It For
 
 - **Safe database access for coding agents:** Connect Claude Code, Cursor, or Codex to PostgreSQL or Supabase to inspect tables, verify data, and debug features without write privileges.
@@ -29,10 +38,12 @@ You want Claude Code, Cursor, or Codex to inspect your database schema, run read
 
 ## Example Input & Output
 
+![safe-postgres-mcp CLI SQL AST guard demo](docs/demo.gif)
+
 Offline SQL check:
 
 ```bash
-$ node dist/cli/index.js check-sql "SELECT id, title FROM public.documents"
+$ npx -y @mchrzuszcz/safe-postgres-mcp check-sql "SELECT id, title FROM public.documents"
 {
   "allowed": true,
   "normalizedSql": "SELECT id, title FROM public.documents",
@@ -42,7 +53,7 @@ $ node dist/cli/index.js check-sql "SELECT id, title FROM public.documents"
   "referencedTables": ["public.documents"]
 }
 
-$ node dist/cli/index.js check-sql "SELECT * FROM pg_roles"
+$ npx -y @mchrzuszcz/safe-postgres-mcp check-sql "SELECT * FROM pg_roles"
 {
   "allowed": false,
   "error": "Access to system catalog relation 'pg_roles' is forbidden by policy."
@@ -83,20 +94,18 @@ DATABASE_URL="postgresql://postgres:password@localhost:5432/postgres" npm run mi
 
 ## Setup & MCP Client Configuration
 
-Pure TypeScript/JavaScript dependencies (no native `node-gyp` build required).
+Pure TypeScript/JavaScript dependencies (no native `node-gyp` build required). Run directly via `npx` with no local clone needed.
 
-```bash
-npm install
-npm run build
-```
+### Claude Code / Cursor (`.mcp.json`)
 
 ```json
 {
   "mcpServers": {
     "safe-postgres-mcp": {
-      "command": "node",
+      "command": "npx",
       "args": [
-        "/absolute/path/to/safe-postgres-mcp/dist/cli/index.js",
+        "-y",
+        "@mchrzuszcz/safe-postgres-mcp",
         "mcp",
         "--schemas",
         "public",
@@ -114,6 +123,24 @@ npm run build
     }
   }
 }
+```
+
+### Codex (`config.toml`)
+
+```toml
+[mcp_servers.safe_postgres]
+command = "npx"
+args = ["-y", "@mchrzuszcz/safe-postgres-mcp", "mcp", "--schemas", "public", "--max-rows", "100", "--timeout-ms", "5000"]
+
+[mcp_servers.safe_postgres.env]
+DATABASE_URL = "${DATABASE_URL}"
+```
+
+### From Source
+
+```bash
+npm install
+npm run build
 ```
 
 ## Testing & CI
