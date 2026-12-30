@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/mchrzuszcz/safe-postgres-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/mchrzuszcz/safe-postgres-mcp/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/%40machrzuszcz%2Fsafe-postgres-mcp)](https://www.npmjs.com/package/@machrzuszcz/safe-postgres-mcp)
+[![Glama MCP Server](https://glama.ai/mcp/servers/mchrzuszcz/safe-postgres-mcp/badges/score.svg)](https://glama.ai/mcp/servers/mchrzuszcz/safe-postgres-mcp)
 
 Read-only PostgreSQL and Supabase MCP server that blocks mutations, enforces Row Level Security (RLS), caps rows, and stops runaway queries.
 
@@ -154,6 +155,10 @@ npm run lint
 npm run build
 npm run test:coverage
 ```
+
+## Glama MCP Server Listing
+
+Browse tool definitions, check quality and maintenance scores, or test the server online via [Glama](https://glama.ai/mcp/servers/mchrzuszcz/safe-postgres-mcp).
 
 ## License
 
