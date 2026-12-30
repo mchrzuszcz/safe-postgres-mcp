@@ -63,7 +63,7 @@ function isPolicyViolation(err: unknown): boolean {
  */
 export function createSafePostgresMcpServer(deps: SafePostgresMcpDeps): McpServer {
   const server = new McpServer(
-    { name: "safe-postgres-mcp", version: "0.1.0" },
+    { name: "safe-postgres-mcp", version: "0.1.1" },
     { instructions: SERVER_INSTRUCTIONS },
   );
 

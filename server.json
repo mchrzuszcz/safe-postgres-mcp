@@ -3,7 +3,7 @@
   "name": "io.github.mchrzuszcz/safe-postgres-mcp",
   "title": "Safe Postgres MCP",
   "description": "Read-only PostgreSQL/Supabase MCP server with AST SQL guard, FORCE RLS, row caps, and kill switch.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://github.com/mchrzuszcz/safe-postgres-mcp",
   "repository": {
     "url": "https://github.com/mchrzuszcz/safe-postgres-mcp",
@@ -15,7 +15,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@machrzuszcz/safe-postgres-mcp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

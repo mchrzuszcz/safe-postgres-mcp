@@ -13,7 +13,7 @@ function parseSchemas(raw?: string): string[] {
 
 program
   .name("safe-postgres-mcp")
-  .version("0.1.0")
+  .version("0.1.1")
   .description(
     "Hardened read-only PostgreSQL / Supabase MCP server with AST SQL validation and RLS support.",
   );
