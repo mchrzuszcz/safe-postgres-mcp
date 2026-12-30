@@ -1,7 +1,7 @@
 # safe-postgres-mcp
 
 [![CI](https://github.com/mchrzuszcz/safe-postgres-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/mchrzuszcz/safe-postgres-mcp/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/%40mchrzuszcz%2Fsafe-postgres-mcp)](https://www.npmjs.com/package/@mchrzuszcz/safe-postgres-mcp)
+[![npm](https://img.shields.io/npm/v/%40machrzuszcz%2Fsafe-postgres-mcp)](https://www.npmjs.com/package/@machrzuszcz/safe-postgres-mcp)
 
 Read-only PostgreSQL and Supabase MCP server that blocks mutations, enforces Row Level Security (RLS), caps rows, and stops runaway queries.
 
@@ -43,7 +43,7 @@ You want Claude Code, Cursor, or Codex to inspect your database schema, run read
 Offline SQL check:
 
 ```bash
-$ npx -y @mchrzuszcz/safe-postgres-mcp check-sql "SELECT id, title FROM public.documents"
+$ npx -y @machrzuszcz/safe-postgres-mcp check-sql "SELECT id, title FROM public.documents"
 {
   "allowed": true,
   "normalizedSql": "SELECT id, title FROM public.documents",
@@ -53,7 +53,7 @@ $ npx -y @mchrzuszcz/safe-postgres-mcp check-sql "SELECT id, title FROM public.d
   "referencedTables": ["public.documents"]
 }
 
-$ npx -y @mchrzuszcz/safe-postgres-mcp check-sql "SELECT * FROM pg_roles"
+$ npx -y @machrzuszcz/safe-postgres-mcp check-sql "SELECT * FROM pg_roles"
 {
   "allowed": false,
   "error": "Access to system catalog relation 'pg_roles' is forbidden by policy."
@@ -105,7 +105,7 @@ Pure TypeScript/JavaScript dependencies (no native `node-gyp` build required). R
       "command": "npx",
       "args": [
         "-y",
-        "@mchrzuszcz/safe-postgres-mcp",
+        "@machrzuszcz/safe-postgres-mcp",
         "mcp",
         "--schemas",
         "public",
@@ -130,7 +130,7 @@ Pure TypeScript/JavaScript dependencies (no native `node-gyp` build required). R
 ```toml
 [mcp_servers.safe_postgres]
 command = "npx"
-args = ["-y", "@mchrzuszcz/safe-postgres-mcp", "mcp", "--schemas", "public", "--max-rows", "100", "--timeout-ms", "5000"]
+args = ["-y", "@machrzuszcz/safe-postgres-mcp", "mcp", "--schemas", "public", "--max-rows", "100", "--timeout-ms", "5000"]
 
 [mcp_servers.safe_postgres.env]
 DATABASE_URL = "${DATABASE_URL}"

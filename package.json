@@ -1,5 +1,5 @@
 {
-  "name": "@mchrzuszcz/safe-postgres-mcp",
+  "name": "@machrzuszcz/safe-postgres-mcp",
   "version": "0.1.0",
   "mcpName": "io.github.mchrzuszcz/safe-postgres-mcp",
   "type": "module",

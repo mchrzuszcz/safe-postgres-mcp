@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "@mchrzuszcz/safe-postgres-mcp",
+      "identifier": "@machrzuszcz/safe-postgres-mcp",
       "version": "0.1.0",
       "runtimeHint": "npx",
       "transport": {
