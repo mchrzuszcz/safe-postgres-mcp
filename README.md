@@ -156,6 +156,11 @@ npm run build
 npm run test:coverage
 ```
 
+## Related Projects
+
+- [agent-guardrails-harness](https://github.com/mchrzuszcz/agent-guardrails-harness): Deterministic tool-execution firewall, kill switch, and baseline regression eval harness for AI agents (Python 3.12+).
+- [codegraph-mcp](https://github.com/mchrzuszcz/codegraph-mcp): Read-only MCP server for deterministic TypeScript/JavaScript dependency graphs, blast radius, and git co-change coupling.
+
 ## Glama MCP Server Listing
 
 Browse tool definitions, check quality and maintenance scores, or test the server online via [Glama](https://glama.ai/mcp/servers/mchrzuszcz/safe-postgres-mcp).
