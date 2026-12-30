@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mchrzuszcz/safe-postgres-mcp",
+  "title": "Safe Postgres MCP",
+  "description": "Read-only PostgreSQL/Supabase MCP server with AST SQL guard, FORCE RLS, row caps, and kill switch.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/mchrzuszcz/safe-postgres-mcp",
+  "repository": {
+    "url": "https://github.com/mchrzuszcz/safe-postgres-mcp",
+    "source": "github",
+    "id": "1513894451"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@mchrzuszcz/safe-postgres-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Start the read-only PostgreSQL MCP server over stdio."
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "DATABASE_URL",
+          "description": "PostgreSQL or Supabase connection string.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

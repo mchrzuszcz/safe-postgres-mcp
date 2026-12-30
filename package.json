@@ -1,8 +1,27 @@
 {
-  "name": "safe-postgres-mcp",
+  "name": "@mchrzuszcz/safe-postgres-mcp",
   "version": "0.1.0",
+  "mcpName": "io.github.mchrzuszcz/safe-postgres-mcp",
   "type": "module",
   "description": "Read-only PostgreSQL/Supabase MCP server that blocks mutations, enforces RLS, caps rows, and stops runaway queries.",
+  "author": "Maciej Chrzuszcz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mchrzuszcz/safe-postgres-mcp.git"
+  },
+  "homepage": "https://github.com/mchrzuszcz/safe-postgres-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/mchrzuszcz/safe-postgres-mcp/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "supabase/migrations",
+    "README.md",
+    "LICENSE"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -21,7 +40,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "migrate": "tsx scripts/migrate.ts"
+    "migrate": "tsx scripts/migrate.ts",
+    "prepublishOnly": "npm run typecheck && npm run lint && npm run build && npm test"
   },
   "engines": {
     "node": ">=20"
