@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="safe-postgres-mcp 4-layer read-only defense workflow">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 570" width="960" height="570" role="img" aria-label="safe-postgres-mcp exact execution order: authorize, AST SQL guard, isolated PostgreSQL, and secret redactor">
   <defs>
     <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="0.9" fill="#1e293b" opacity="0.65"/>
+      <circle cx="2" cy="2" r="0.9" fill="#1e293b" opacity="0.6"/>
     </pattern>
 
     <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
@@ -15,23 +15,23 @@
     </linearGradient>
 
     <filter id="glowRose" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f43f5e" flood-opacity="0.55"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="3.4" flood-color="#f43f5e" flood-opacity="0.55"/>
     </filter>
     <filter id="glowEmerald" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#10b981" flood-opacity="0.55"/>
-    </filter>
-    <filter id="glowSky" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#38bdf8" flood-opacity="0.5"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="3.4" flood-color="#10b981" flood-opacity="0.55"/>
     </filter>
 
     <marker id="arrowBase" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M1,1 L7,4 L1,7 Z" fill="#2a3b4f"/>
+      <path d="M1,1 L7,4 L1,7 Z" fill="#2c3e52"/>
     </marker>
     <marker id="arrowRose" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M1,1 L7,4 L1,7 Z" fill="#f43f5e"/>
     </marker>
     <marker id="arrowEmerald" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M1,1 L7,4 L1,7 Z" fill="#10b981"/>
+    </marker>
+    <marker id="arrowSky" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#38bdf8"/>
     </marker>
   </defs>
 
@@ -43,470 +43,354 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
-    /* Phase visibility (10s cycle) */
-    .p1-vis {
-      animation: p1Vis 10s linear infinite;
-    }
-    .p2-vis {
-      animation: p2Vis 10s linear infinite;
-    }
-    @keyframes p1Vis {
+    /* 8s continuous loop: all paths stay visible; active branch pops while inactive dims */
+    .t1 { animation: tr1 8s linear infinite; }
+    .t2 { animation: tr2 8s linear infinite; }
+    @keyframes tr1 {
       0%, 2% { opacity: 0; }
-      4%, 44% { opacity: 1; }
-      47%, 100% { opacity: 0; }
+      5%, 45% { opacity: 1; }
+      49%, 100% { opacity: 0; }
     }
-    @keyframes p2Vis {
-      0%, 49% { opacity: 0; }
-      52%, 95% { opacity: 1; }
-      98%, 100% { opacity: 0; }
+    @keyframes tr2 {
+      0%, 50% { opacity: 0; }
+      54%, 95% { opacity: 1; }
+      99%, 100% { opacity: 0; }
     }
 
-    /* Pulsing indicator dot */
-    .dot-pulse {
-      animation: dotPulse 1.2s ease-in-out infinite;
-    }
+    .dot-pulse { animation: dotPulse 1.2s ease-in-out infinite; }
     @keyframes dotPulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.4; }
     }
 
-    /* Query bar outcome pills */
-    .p1-outcome {
-      animation: p1Outcome 10s linear infinite;
+    .focus-block { animation: fBlock 8s linear infinite; }
+    @keyframes fBlock {
+      0%, 2% { opacity: 0.38; }
+      4%, 46% { opacity: 1; }
+      50%, 100% { opacity: 0.38; }
     }
-    @keyframes p1Outcome {
-      0%, 13% { opacity: 0; }
-      16%, 44% { opacity: 1; }
-      47%, 100% { opacity: 0; }
-    }
-    .p2-limit-chip {
-      animation: p2LimitChip 10s linear infinite;
-    }
-    @keyframes p2LimitChip {
-      0%, 55% { opacity: 0; }
-      58%, 95% { opacity: 1; }
-      98%, 100% { opacity: 0; }
-    }
-    .p2-outcome {
-      animation: p2Outcome 10s linear infinite;
-    }
-    @keyframes p2Outcome {
-      0%, 81% { opacity: 0; }
-      84%, 95% { opacity: 1; }
-      98%, 100% { opacity: 0; }
+    .focus-safe { animation: fSafe 8s linear infinite; }
+    @keyframes fSafe {
+      0%, 49% { opacity: 0.38; }
+      53%, 96% { opacity: 1; }
+      99%, 100% { opacity: 0.38; }
     }
 
-    /* Node dimming for skipped nodes in Phase 1 */
-    .skip-p1 {
-      animation: skipP1 10s linear infinite;
+    /* Trace 1: Blocked injection flow (0% - 50%) */
+    .p1-in {
+      stroke-dasharray: 24;
+      animation: p1In 8s linear infinite;
     }
-    @keyframes skipP1 {
-      0%, 11% { opacity: 0.92; }
-      15%, 44% { opacity: 0.38; }
-      48%, 100% { opacity: 0.96; }
+    @keyframes p1In {
+      0%, 2% { stroke-dashoffset: 24; opacity: 0; }
+      3% { opacity: 1; }
+      8%, 45% { stroke-dashoffset: 0; opacity: 1; }
+      49%, 100% { stroke-dashoffset: 0; opacity: 0; }
     }
-
-    /* Active borders and status badges per node */
-    .n1-ring-sky {
-      animation: n1RingSky 10s linear infinite;
+    .p1-br {
+      stroke-dasharray: 90;
+      animation: p1Br 8s linear infinite;
     }
-    @keyframes n1RingSky {
-      0%, 100% { opacity: 0.75; }
-      4%, 10% { opacity: 1; }
-      16%, 44% { opacity: 0.45; }
-      50%, 56% { opacity: 1; }
-      60%, 84% { opacity: 0.65; }
-      88%, 95% { opacity: 1; }
+    @keyframes p1Br {
+      0%, 8% { stroke-dashoffset: 90; opacity: 0; }
+      9% { opacity: 1; }
+      17%, 45% { stroke-dashoffset: 0; opacity: 1; }
+      49%, 100% { stroke-dashoffset: 0; opacity: 0; }
     }
-
-    .n2-rose-glow {
-      animation: n2Rose 10s linear infinite;
+    .p1-viol {
+      stroke-dasharray: 6 5;
+      animation: p1Viol 8s linear infinite;
     }
-    @keyframes n2Rose {
-      0%, 10% { opacity: 0; }
-      13%, 44% { opacity: 1; }
-      47%, 100% { opacity: 0; }
+    @keyframes p1Viol {
+      0%, 16% { opacity: 0.35; stroke-dashoffset: 0; }
+      20%, 45% { opacity: 1; stroke-dashoffset: -44; }
+      49%, 100% { opacity: 0.35; stroke-dashoffset: -44; }
     }
-    .n2-ok-glow {
-      animation: n2Ok 10s linear infinite;
+    .p1-ret {
+      stroke-dasharray: 90;
+      animation: p1Ret 8s linear infinite;
     }
-    @keyframes n2Ok {
-      0%, 54% { opacity: 0; }
-      57%, 95% { opacity: 1; }
-      98%, 100% { opacity: 0; }
+    @keyframes p1Ret {
+      0%, 20% { stroke-dashoffset: 90; opacity: 0; }
+      21% { opacity: 1; }
+      28%, 45% { stroke-dashoffset: 0; opacity: 1; }
+      49%, 100% { stroke-dashoffset: 0; opacity: 0; }
     }
-
-    .n3-ok-glow {
-      animation: n3Ok 10s linear infinite;
+    .p1-back {
+      stroke-dasharray: 340;
+      animation: p1Back 8s linear infinite;
     }
-    @keyframes n3Ok {
-      0%, 62% { opacity: 0; }
-      65%, 95% { opacity: 1; }
-      98%, 100% { opacity: 0; }
-    }
-
-    .n4-ok-glow {
-      animation: n4Ok 10s linear infinite;
-    }
-    @keyframes n4Ok {
-      0%, 70% { opacity: 0; }
-      73%, 95% { opacity: 1; }
-      98%, 100% { opacity: 0; }
+    @keyframes p1Back {
+      0%, 26% { stroke-dashoffset: 340; opacity: 0; }
+      27% { opacity: 1; }
+      37%, 45% { stroke-dashoffset: 0; opacity: 1; }
+      49%, 100% { stroke-dashoffset: 0; opacity: 0; }
     }
 
-    .n5-ok-glow {
-      animation: n5Ok 10s linear infinite;
+    /* Trace 2: Safe read-only flow (50% - 100%) */
+    .p2-in {
+      stroke-dasharray: 24;
+      animation: p2In 8s linear infinite;
     }
-    @keyframes n5Ok {
-      0%, 77% { opacity: 0; }
-      80%, 95% { opacity: 1; }
-      98%, 100% { opacity: 0; }
-    }
-    .n5-shielded {
-      animation: n5Shield 10s linear infinite;
-    }
-    @keyframes n5Shield {
-      0%, 14% { opacity: 0; }
-      18%, 44% { opacity: 1; }
-      47%, 100% { opacity: 0; }
-    }
-
-    .l4-ok-glow {
-      animation: l4Ok 10s linear infinite;
-    }
-    @keyframes l4Ok {
-      0%, 81% { opacity: 0; }
-      84%, 95% { opacity: 1; }
-      98%, 100% { opacity: 0; }
-    }
-
-    /* Forward animated connectors */
-    .c12-rose {
-      stroke-dasharray: 32;
-      animation: c12Rose 10s linear infinite;
-    }
-    @keyframes c12Rose {
-      0%, 6% { stroke-dashoffset: 32; opacity: 0; }
-      7% { opacity: 1; }
-      12%, 44% { stroke-dashoffset: 0; opacity: 1; }
-      47%, 100% { stroke-dashoffset: 0; opacity: 0; }
-    }
-
-    .c12-ok {
-      stroke-dasharray: 32;
-      animation: c12Ok 10s linear infinite;
-    }
-    @keyframes c12Ok {
-      0%, 51% { stroke-dashoffset: 32; opacity: 0; }
+    @keyframes p2In {
+      0%, 51% { stroke-dashoffset: 24; opacity: 0; }
       52% { opacity: 1; }
-      56%, 95% { stroke-dashoffset: 0; opacity: 1; }
-      98%, 100% { stroke-dashoffset: 0; opacity: 0; }
+      57%, 95% { stroke-dashoffset: 0; opacity: 1; }
+      99%, 100% { stroke-dashoffset: 0; opacity: 0; }
     }
-
-    .c23-ok {
-      stroke-dasharray: 32;
-      animation: c23Ok 10s linear infinite;
+    .p2-br {
+      stroke-dasharray: 90;
+      animation: p2Br 8s linear infinite;
     }
-    @keyframes c23Ok {
-      0%, 59% { stroke-dashoffset: 32; opacity: 0; }
-      60% { opacity: 1; }
-      64%, 95% { stroke-dashoffset: 0; opacity: 1; }
-      98%, 100% { stroke-dashoffset: 0; opacity: 0; }
+    @keyframes p2Br {
+      0%, 57% { stroke-dashoffset: 90; opacity: 0; }
+      58% { opacity: 1; }
+      65%, 95% { stroke-dashoffset: 0; opacity: 1; }
+      99%, 100% { stroke-dashoffset: 0; opacity: 0; }
     }
-
-    .c34-ok {
-      stroke-dasharray: 32;
-      animation: c34Ok 10s linear infinite;
+    .p2-hop {
+      stroke-dasharray: 28;
+      animation: p2Hop 8s linear infinite;
     }
-    @keyframes c34Ok {
-      0%, 67% { stroke-dashoffset: 32; opacity: 0; }
-      68% { opacity: 1; }
+    @keyframes p2Hop {
+      0%, 64% { stroke-dashoffset: 28; opacity: 0; }
+      65% { opacity: 1; }
       72%, 95% { stroke-dashoffset: 0; opacity: 1; }
-      98%, 100% { stroke-dashoffset: 0; opacity: 0; }
+      99%, 100% { stroke-dashoffset: 0; opacity: 0; }
+    }
+    .p2-ret {
+      stroke-dasharray: 420;
+      animation: p2Ret 8s linear infinite;
+    }
+    @keyframes p2Ret {
+      0%, 71% { stroke-dashoffset: 420; opacity: 0; }
+      72% { opacity: 1; }
+      82%, 95% { stroke-dashoffset: 0; opacity: 1; }
+      99%, 100% { stroke-dashoffset: 0; opacity: 0; }
+    }
+    .p2-back {
+      stroke-dasharray: 340;
+      animation: p2Back 8s linear infinite;
+    }
+    @keyframes p2Back {
+      0%, 80% { stroke-dashoffset: 340; opacity: 0; }
+      81% { opacity: 1; }
+      90%, 95% { stroke-dashoffset: 0; opacity: 1; }
+      99%, 100% { stroke-dashoffset: 0; opacity: 0; }
     }
 
-    .c45-ok {
-      stroke-dasharray: 32;
-      animation: c45Ok 10s linear infinite;
-    }
-    @keyframes c45Ok {
-      0%, 74% { stroke-dashoffset: 32; opacity: 0; }
-      75% { opacity: 1; }
-      79%, 95% { stroke-dashoffset: 0; opacity: 1; }
-      98%, 100% { stroke-dashoffset: 0; opacity: 0; }
-    }
-
-    /* Return rail paths */
-    .ret-p1 {
-      stroke-dasharray: 300;
-      animation: retP1 10s linear infinite;
-    }
-    @keyframes retP1 {
-      0%, 16% { stroke-dashoffset: 300; opacity: 0; }
-      17% { opacity: 1; }
-      25%, 44% { stroke-dashoffset: 0; opacity: 1; }
-      47%, 100% { stroke-dashoffset: 0; opacity: 0; }
-    }
-    .ret-p1-cap {
-      animation: retP1Cap 10s linear infinite;
-    }
-    @keyframes retP1Cap {
-      0%, 19% { opacity: 0; }
-      22%, 44% { opacity: 1; }
-      47%, 100% { opacity: 0; }
-    }
-
-    .ret-p2a {
-      stroke-dasharray: 180;
-      animation: retP2a 10s linear infinite;
-    }
-    @keyframes retP2a {
-      0%, 79% { stroke-dashoffset: 180; opacity: 0; }
-      80% { opacity: 1; }
-      83%, 95% { stroke-dashoffset: 0; opacity: 1; }
-      98%, 100% { stroke-dashoffset: 0; opacity: 0; }
-    }
-    .ret-p2b {
-      stroke-dasharray: 320;
-      animation: retP2b 10s linear infinite;
-    }
-    @keyframes retP2b {
-      0%, 84% { stroke-dashoffset: 320; opacity: 0; }
-      85% { opacity: 1; }
-      89%, 95% { stroke-dashoffset: 0; opacity: 1; }
-      98%, 100% { stroke-dashoffset: 0; opacity: 0; }
-    }
-    .ret-p2-cap {
-      animation: retP2Cap 10s linear infinite;
-    }
-    @keyframes retP2Cap {
-      0%, 83% { opacity: 0; }
-      86%, 95% { opacity: 1; }
-      98%, 100% { opacity: 0; }
-    }
-
-    /* Cycle progress bars */
-    .prog-p1 {
-      animation: progP1 10s linear infinite;
-    }
-    @keyframes progP1 {
+    /* Bottom cycle progress bars */
+    .prog-t1 { animation: prog1 8s linear infinite; }
+    @keyframes prog1 {
       0% { width: 0px; opacity: 1; }
-      46% { width: 896px; opacity: 1; }
-      48%, 100% { width: 896px; opacity: 0; }
+      48% { width: 904px; opacity: 1; }
+      50%, 100% { width: 904px; opacity: 0; }
     }
-    .prog-p2 {
-      animation: progP2 10s linear infinite;
-    }
-    @keyframes progP2 {
-      0%, 49% { width: 0px; opacity: 0; }
+    .prog-t2 { animation: prog2 8s linear infinite; }
+    @keyframes prog2 {
+      0%, 49.9% { width: 0px; opacity: 0; }
       50% { width: 0px; opacity: 1; }
-      96% { width: 896px; opacity: 1; }
-      99%, 100% { width: 896px; opacity: 0; }
+      98% { width: 904px; opacity: 1; }
+      100% { width: 904px; opacity: 0; }
     }
   </style>
 
   <!-- Base container -->
-  <rect x="0.5" y="0.5" width="959" height="439" rx="15.5" fill="url(#bgGrad)" stroke="#1f2d3d" stroke-width="1"/>
-  <rect x="1" y="1" width="958" height="438" rx="15" fill="url(#dotGrid)"/>
+  <rect x="0.5" y="0.5" width="959" height="569" rx="15.5" fill="url(#bgGrad)" stroke="#1f2d3d" stroke-width="1"/>
+  <rect x="1" y="1" width="958" height="568" rx="15" fill="url(#dotGrid)"/>
 
   <!-- Header -->
   <g>
-    <!-- Shield icon -->
-    <path d="M32 30 L42 26 L52 30 L52 39 C52 45 47.5 49.5 42 52 C36.5 49.5 32 45 32 39 Z" fill="#0d2320" stroke="#10b981" stroke-width="1.5"/>
-    <path d="M38 39.2 L40.8 42 L46.2 36.2" fill="none" stroke="#34d399" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="62" y="38" class="sans" font-size="16" font-weight="700" fill="#f1f5f9">safe-postgres-mcp</text>
-    <text x="62" y="53" class="sans" font-size="11" fill="#64748b">4-Layer Read-Only Defense Pipeline</text>
+    <path d="M28 29 L38 25 L48 29 L48 38 C48 44 43.5 48.5 38 51 C32.5 48.5 28 44 28 38 Z" fill="#0d2320" stroke="#10b981" stroke-width="1.5"/>
+    <path d="M34 38.2 L36.8 41 L42.2 35.2" fill="none" stroke="#34d399" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="58" y="38" class="sans" font-size="16" font-weight="700" fill="#f1f5f9">safe-postgres-mcp</text>
+    <text x="58" y="53" class="sans" font-size="11" fill="#64748b">4-Layer Read-Only Defense Pipeline (Matches src/mcp/server.ts Execution Order)</text>
 
-    <!-- Scenario indicator pill (Phase 1) -->
-    <g class="p1-vis">
-      <rect x="600" y="24" width="328" height="30" rx="15" fill="#1f1117" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1"/>
-      <circle cx="619" cy="39" r="4" fill="#f43f5e" class="dot-pulse"/>
-      <text x="631" y="42.5" class="mono" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#fda4af">SCENARIO 1/2 · PROMPT INJECTION BLOCKED</text>
+    <!-- Trace indicator pills -->
+    <g class="t1">
+      <rect x="610" y="23" width="322" height="30" rx="15" fill="#1f1117" stroke="#f43f5e" stroke-opacity="0.6" stroke-width="1"/>
+      <circle cx="629" cy="38" r="4" fill="#f43f5e" class="dot-pulse"/>
+      <text x="641" y="41.5" class="mono" font-size="9.8" font-weight="700" letter-spacing="0.04em" fill="#fda4af">LIVE FLOW · BLOCKED INJECTION PATH</text>
     </g>
-
-    <!-- Scenario indicator pill (Phase 2) -->
-    <g class="p2-vis">
-      <rect x="632" y="24" width="296" height="30" rx="15" fill="#0c1f1a" stroke="#10b981" stroke-opacity="0.55" stroke-width="1"/>
-      <circle cx="651" cy="39" r="4" fill="#10b981" class="dot-pulse"/>
-      <text x="663" y="42.5" class="mono" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#6ee7b7">SCENARIO 2/2 · SAFE READ-ONLY QUERY</text>
+    <g class="t2">
+      <rect x="616" y="23" width="316" height="30" rx="15" fill="#0c1f1a" stroke="#10b981" stroke-opacity="0.6" stroke-width="1"/>
+      <circle cx="635" cy="38" r="4" fill="#10b981" class="dot-pulse"/>
+      <text x="647" y="41.5" class="mono" font-size="9.8" font-weight="700" letter-spacing="0.04em" fill="#6ee7b7">LIVE FLOW · SAFE READ-ONLY PATH</text>
     </g>
   </g>
 
-  <!-- Live Query Bar -->
+  <!-- ZONE 1: Execution Order -->
+  <rect x="28" y="72" width="904" height="328" rx="12" fill="#090e15" stroke="#1c2a3a" stroke-width="1"/>
+  <text x="44" y="92" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#64748b">ZONE 1 · EXECUTION ORDER: AUTHORIZE -&gt; AST SQL GUARD -&gt; ISOLATED POSTGRES</text>
+
+  <!-- ZONE 2: Layer 4 Secret Redactor & Untrusted Framing -->
+  <rect x="28" y="420" width="904" height="120" rx="12" fill="#090e15" stroke="#1c2a3a" stroke-width="1"/>
+  <text x="142" y="438" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#64748b">ZONE 2 · LAYER 4 SECRET REDACTION &amp; UNTRUSTED FRAMING</text>
+
+  <!-- Base Connectors (straight lines have no SVG filter) -->
+  <g fill="none" stroke-width="1.8">
+    <line x1="176" y1="238" x2="196" y2="238" stroke="#2c3e52" marker-end="url(#arrowBase)"/>
+    <line x1="338" y1="238" x2="358" y2="238" stroke="#2c3e52" marker-end="url(#arrowBase)"/>
+    <g class="focus-safe">
+      <path d="M 510 198 C 538 198 548 166 576 166" stroke="#10b981" stroke-opacity="0.55" marker-end="url(#arrowEmerald)"/>
+      <line x1="736" y1="166" x2="760" y2="166" stroke="#10b981" stroke-opacity="0.55" marker-end="url(#arrowEmerald)"/>
+    </g>
+    <g class="focus-block">
+      <path d="M 510 284 C 538 284 548 308 576 308" stroke="#f43f5e" stroke-opacity="0.55" marker-end="url(#arrowRose)"/>
+    </g>
+  </g>
+
+  <!-- Inter-Zone Base Return Connectors -->
+  <g fill="none" stroke-width="1.8">
+    <path d="M 839 222 L 839 476 Q 839 488 827 488 L 732 488" stroke="#10b981" stroke-opacity="0.55" marker-end="url(#arrowEmerald)" class="focus-safe"/>
+    <line x1="675" y1="366" x2="675" y2="450" stroke="#f43f5e" stroke-opacity="0.55" marker-end="url(#arrowRose)" class="focus-block"/>
+    <path d="M 244 488 L 122 488 Q 110 488 110 476 L 110 312" stroke="#38bdf8" stroke-opacity="0.45" marker-end="url(#arrowSky)"/>
+  </g>
+
+  <!-- Animated Overlays: Trace 1 (Blocked, rose) -->
+  <line x1="176" y1="238" x2="196" y2="238" stroke="#f43f5e" stroke-width="2.4" marker-end="url(#arrowRose)" class="p1-in"/>
+  <line x1="338" y1="238" x2="358" y2="238" stroke="#f43f5e" stroke-width="2.4" marker-end="url(#arrowRose)" class="p1-in"/>
+  <path d="M 510 284 C 538 284 548 308 576 308" fill="none" stroke="#f43f5e" stroke-width="2.4" marker-end="url(#arrowRose)" filter="url(#glowRose)" class="p1-br"/>
+  <line x1="675" y1="366" x2="675" y2="450" stroke="#f43f5e" stroke-width="2.4" marker-end="url(#arrowRose)" class="p1-ret"/>
+  <path d="M 244 488 L 122 488 Q 110 488 110 476 L 110 312" fill="none" stroke="#f43f5e" stroke-width="2.4" marker-end="url(#arrowRose)" filter="url(#glowRose)" class="p1-back"/>
+
+  <!-- Real recordViolation() feedback loop from Blocked Card -> Policy & Quota -->
+  <g class="focus-block">
+    <path d="M 610 366 L 610 374 Q 610 381 602 381 L 276 381 Q 268 381 268 373 L 268 322"
+          fill="none" stroke="#f43f5e" stroke-width="1.9" marker-end="url(#arrowRose)" class="p1-viol"/>
+    <rect x="342" y="372" width="188" height="18" rx="9" fill="#2c1119" stroke="#f43f5e" stroke-opacity="0.7" stroke-width="0.9"/>
+    <text x="436" y="384" text-anchor="middle" class="mono" font-size="8.1" font-weight="700" fill="#fda4af">recordViolation() -&gt; KillSwitch</text>
+  </g>
+
+  <!-- Animated Overlays: Trace 2 (Safe, emerald) -->
+  <line x1="176" y1="238" x2="196" y2="238" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowEmerald)" class="p2-in"/>
+  <line x1="338" y1="238" x2="358" y2="238" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowEmerald)" class="p2-in"/>
+  <path d="M 510 198 C 538 198 548 166 576 166" fill="none" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowEmerald)" filter="url(#glowEmerald)" class="p2-br"/>
+  <line x1="736" y1="166" x2="760" y2="166" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowEmerald)" class="p2-hop"/>
+  <path d="M 839 222 L 839 476 Q 839 488 827 488 L 732 488" fill="none" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowEmerald)" filter="url(#glowEmerald)" class="p2-ret"/>
+  <path d="M 244 488 L 122 488 Q 110 488 110 476 L 110 312" fill="none" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowEmerald)" filter="url(#glowEmerald)" class="p2-back"/>
+
+  <!-- Branch pills near AST Gate -->
+  <g class="focus-safe">
+    <rect x="514" y="148" width="58" height="17" rx="4" fill="#0c261f" stroke="#10b981" stroke-opacity="0.65" stroke-width="0.9"/>
+    <text x="543" y="159.5" text-anchor="middle" class="mono" font-size="8.1" font-weight="700" fill="#6ee7b7">✓ SELECT</text>
+  </g>
+  <g class="focus-block">
+    <rect x="512" y="316" width="62" height="17" rx="4" fill="#2c1119" stroke="#f43f5e" stroke-opacity="0.65" stroke-width="0.9"/>
+    <text x="543" y="327.5" text-anchor="middle" class="mono" font-size="8.1" font-weight="700" fill="#fda4af">✕ DROP</text>
+  </g>
+
+  <!-- Node 1: AI Agent (x=44, y=166, w=132, h=144) -->
   <g>
-    <rect x="32" y="72" width="896" height="48" rx="10" fill="#070b10" stroke="#1d2b3a" stroke-width="1"/>
-    <rect x="44" y="84" width="118" height="24" rx="6" fill="#0d2130" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1"/>
-    <text x="103" y="99.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#38bdf8">query_readonly</text>
+    <rect x="44" y="166" width="132" height="144" rx="10" fill="url(#cardGrad)" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.2"/>
+    <text x="110" y="187" text-anchor="middle" class="mono" font-size="8.8" font-weight="700" letter-spacing="0.06em" fill="#38bdf8">MCP CLIENT</text>
+    <text x="110" y="208" text-anchor="middle" class="sans" font-size="13.8" font-weight="700" fill="#f1f5f9">AI Agent</text>
+    <line x1="56" y1="218" x2="164" y2="218" stroke="#1f2d3d" stroke-width="1"/>
+    <text x="110" y="235" text-anchor="middle" class="sans" font-size="9.5" fill="#94a3b8">Claude Code / Cursor</text>
+    <text x="110" y="250" text-anchor="middle" class="sans" font-size="9.5" fill="#94a3b8">Codex · stdio JSON-RPC</text>
 
-    <!-- Phase 1 query -->
-    <g class="p1-vis">
-      <text x="178" y="100" class="mono" font-size="12" fill="#cbd5e1">SELECT 1; <tspan fill="#fb7185" font-weight="700">DROP TABLE documents;</tspan></text>
-    </g>
-    <g class="p1-outcome">
-      <rect x="634" y="83" width="280" height="26" rx="13" fill="#2c1119" stroke="#f43f5e" stroke-opacity="0.7" stroke-width="1"/>
-      <text x="774" y="99.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.03em" fill="#fda4af">BLOCKED AT LAYER 1 · DB UNTOUCHED</text>
-    </g>
-
-    <!-- Phase 2 query -->
-    <g class="p2-vis">
-      <text x="178" y="100" class="mono" font-size="12" fill="#cbd5e1">SELECT id, title FROM public.documents</text>
-    </g>
-    <g class="p2-limit-chip">
-      <rect x="462" y="85" width="86" height="22" rx="5" fill="#0c261f" stroke="#10b981" stroke-opacity="0.65" stroke-width="1"/>
-      <text x="505" y="99.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#34d399">+ LIMIT 101</text>
-    </g>
-    <g class="p2-outcome">
-      <rect x="622" y="83" width="292" height="26" rx="13" fill="#0c261f" stroke="#10b981" stroke-opacity="0.7" stroke-width="1"/>
-      <text x="768" y="99.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.03em" fill="#6ee7b7">ALLOWED · MAX 100 ROWS · ROLLBACK</text>
-    </g>
+    <rect x="54" y="263" width="112" height="18" rx="4" fill="#0c261f" stroke="#10b981" stroke-opacity="0.55" stroke-width="0.8"/>
+    <text x="110" y="275" text-anchor="middle" class="mono" font-size="7.9" font-weight="600" fill="#6ee7b7">SELECT id, title...</text>
+    <rect x="54" y="285" width="112" height="18" rx="4" fill="#2c1119" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="0.8"/>
+    <text x="110" y="297" text-anchor="middle" class="mono" font-size="7.9" font-weight="600" fill="#fda4af">DROP / pg_roles...</text>
   </g>
 
-  <!-- Base Return Rail (subtle) -->
-  <g fill="none" stroke="#1b2838" stroke-width="1.5" stroke-dasharray="4 4">
-    <path d="M 849 304 L 849 353 Q 849 365 837 365 L 740 365"/>
-    <path d="M 360 365 L 121 365 Q 109 365 109 353 L 109 310" marker-end="url(#arrowBase)"/>
-    <path d="M 294 304 L 294 353 Q 294 365 282 365"/>
-  </g>
-
-  <!-- Base Forward Connectors -->
-  <g fill="none" stroke="#243447" stroke-width="1.8" marker-end="url(#arrowBase)">
-    <line x1="186" y1="226" x2="215" y2="226"/>
-    <line x1="371" y1="226" x2="400" y2="226"/>
-    <line x1="556" y1="226" x2="585" y2="226"/>
-    <line x1="741" y1="226" x2="770" y2="226"/>
-  </g>
-
-  <!-- Animated Forward Connectors (no SVG filter on 0-height horizontal lines to avoid objectBoundingBox clipping) -->
-  <line x1="186" y1="226" x2="215" y2="226" stroke="#f43f5e" stroke-width="2.4" marker-end="url(#arrowRose)" class="c12-rose"/>
-  <line x1="186" y1="226" x2="215" y2="226" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowEmerald)" class="c12-ok"/>
-  <line x1="371" y1="226" x2="400" y2="226" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowEmerald)" class="c23-ok"/>
-  <line x1="556" y1="226" x2="585" y2="226" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowEmerald)" class="c34-ok"/>
-  <line x1="741" y1="226" x2="770" y2="226" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrowEmerald)" class="c45-ok"/>
-
-  <!-- NODE 1: AI Agent (x=32, w=154) -->
+  <!-- Node 2: Layer 1 Policy & Quota (x=198, y=156, w=140, h=164) -->
   <g>
-    <rect x="32" y="148" width="154" height="156" rx="12" fill="url(#cardGrad)" stroke="#1f2d3d" stroke-width="1"/>
-    <rect x="32" y="148" width="154" height="156" rx="12" fill="none" stroke="#38bdf8" stroke-width="1.3" opacity="0.65" class="n1-ring-sky"/>
-    <text x="109" y="170" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#38bdf8">MCP CLIENT</text>
-    <text x="109" y="192" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#f1f5f9">AI Agent</text>
-    <line x1="48" y1="202" x2="170" y2="202" stroke="#1f2d3d" stroke-width="1"/>
-    <text x="109" y="220" text-anchor="middle" class="sans" font-size="10.5" fill="#94a3b8">Claude Code / Cursor</text>
-    <text x="109" y="236" text-anchor="middle" class="sans" font-size="10.5" fill="#94a3b8">Codex · stdio JSON-RPC</text>
+    <rect x="198" y="156" width="140" height="164" rx="10" fill="url(#cardGrad)" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
+    <text x="268" y="177" text-anchor="middle" class="mono" font-size="8.4" font-weight="700" letter-spacing="0.05em" fill="#7dd3fc">LAYER 1 · AUTHORIZE</text>
+    <text x="268" y="198" text-anchor="middle" class="sans" font-size="13.2" font-weight="700" fill="#f1f5f9">Policy &amp; Quota</text>
+    <line x1="212" y1="209" x2="324" y2="209" stroke="#1f2d3d" stroke-width="1"/>
+    <text x="268" y="227" text-anchor="middle" class="mono" font-size="8.8" fill="#cbd5e1">authorizeToolCall()</text>
+    <text x="268" y="244" text-anchor="middle" class="sans" font-size="9.8" fill="#94a3b8">KillSwitch check</text>
+    <text x="268" y="261" text-anchor="middle" class="mono" font-size="8.5" fill="#94a3b8">atomic_quota_reserve</text>
 
-    <!-- Bottom status pill -->
-    <g class="p1-vis">
-      <rect x="44" y="262" width="130" height="26" rx="6" fill="#2c1119" stroke="#f43f5e" stroke-opacity="0.5" stroke-width="1"/>
-      <text x="109" y="278.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#fda4af">Hallucinated SQL</text>
-    </g>
-    <g class="p2-vis">
-      <rect x="44" y="262" width="130" height="26" rx="6" fill="#0d2130" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1"/>
-      <text x="109" y="278.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#7dd3fc">Read-only intent</text>
-    </g>
+    <rect x="212" y="280" width="112" height="23" rx="5" fill="#0d2130" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="268" y="295" text-anchor="middle" class="mono" font-size="8.3" font-weight="700" fill="#7dd3fc">Runs before SQL</text>
   </g>
 
-  <!-- NODE 2: AST SQL Guard (x=217, w=154) -->
+  <!-- Node 3: Layer 2 AST SQL Guard (x=360, y=150, w=150, h=176) -->
   <g>
-    <rect x="217" y="148" width="154" height="156" rx="12" fill="url(#cardGrad)" stroke="#1f2d3d" stroke-width="1"/>
-    <rect x="217" y="148" width="154" height="156" rx="12" fill="#f43f5e" fill-opacity="0.06" stroke="#f43f5e" stroke-width="1.6" filter="url(#glowRose)" class="n2-rose-glow"/>
-    <rect x="217" y="148" width="154" height="156" rx="12" fill="#10b981" fill-opacity="0.05" stroke="#10b981" stroke-width="1.5" filter="url(#glowEmerald)" class="n2-ok-glow"/>
+    <rect x="360" y="150" width="150" height="176" rx="11" fill="url(#cardGrad)" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.3"/>
+    <rect x="360" y="150" width="150" height="176" rx="11" fill="#f43f5e" fill-opacity="0.06" stroke="#f43f5e" stroke-width="1.6" filter="url(#glowRose)" class="t1"/>
+    <rect x="360" y="150" width="150" height="176" rx="11" fill="#10b981" fill-opacity="0.05" stroke="#10b981" stroke-width="1.6" filter="url(#glowEmerald)" class="t2"/>
 
-    <text x="294" y="170" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#94a3b8">LAYER 1</text>
-    <text x="294" y="192" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#f1f5f9">AST SQL Guard</text>
-    <line x1="233" y1="202" x2="355" y2="202" stroke="#1f2d3d" stroke-width="1"/>
-    <text x="294" y="218" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">pgsql-ast-parser</text>
-    <text x="294" y="233" text-anchor="middle" class="sans" font-size="10.2" fill="#94a3b8">Blocks DDL/DML &amp; pg_*</text>
-    <text x="294" y="248" text-anchor="middle" class="sans" font-size="10.2" fill="#94a3b8">Wraps LIMIT N+1</text>
+    <text x="435" y="172" text-anchor="middle" class="mono" font-size="8.4" font-weight="700" letter-spacing="0.05em" fill="#7dd3fc">LAYER 2 · SQL PARSER</text>
+    <text x="435" y="194" text-anchor="middle" class="sans" font-size="13.8" font-weight="700" fill="#f1f5f9">AST SQL Guard</text>
+    <line x1="374" y1="205" x2="496" y2="205" stroke="#1f2d3d" stroke-width="1"/>
+    <text x="435" y="223" text-anchor="middle" class="mono" font-size="9" fill="#cbd5e1">pgsql-ast-parser</text>
+    <text x="435" y="240" text-anchor="middle" class="sans" font-size="9.8" fill="#94a3b8">Single SELECT only</text>
+    <text x="435" y="257" text-anchor="middle" class="sans" font-size="9.8" fill="#94a3b8">Blocks DDL/DML &amp; pg_*</text>
+    <text x="435" y="274" text-anchor="middle" class="sans" font-size="9.8" fill="#6ee7b7">Wraps LIMIT N+1</text>
 
-    <g class="n2-rose-glow">
-      <rect x="229" y="262" width="130" height="26" rx="6" fill="#3a131f" stroke="#f43f5e" stroke-width="1"/>
-      <text x="294" y="278.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fda4af">✕ REJECTED</text>
-    </g>
-    <g class="n2-ok-glow">
-      <rect x="229" y="262" width="130" height="26" rx="6" fill="#0c2a22" stroke="#10b981" stroke-width="1"/>
-      <text x="294" y="278.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7">✓ SINGLE SELECT</text>
-    </g>
+    <rect x="374" y="289" width="122" height="23" rx="5" fill="#0d2130" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="435" y="304" text-anchor="middle" class="mono" font-size="8.3" font-weight="700" fill="#7dd3fc">Max 100 rows · AST</text>
   </g>
 
-  <!-- NODE 3: Quota & Kill Switch (x=402, w=154) -->
-  <g class="skip-p1">
-    <rect x="402" y="148" width="154" height="156" rx="12" fill="url(#cardGrad)" stroke="#1f2d3d" stroke-width="1"/>
-    <rect x="402" y="148" width="154" height="156" rx="12" fill="#10b981" fill-opacity="0.05" stroke="#10b981" stroke-width="1.5" filter="url(#glowEmerald)" class="n3-ok-glow"/>
-
-    <text x="479" y="170" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#94a3b8">LAYER 2</text>
-    <text x="479" y="192" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#f1f5f9">Quota &amp; Kill Switch</text>
-    <line x1="418" y1="202" x2="540" y2="202" stroke="#1f2d3d" stroke-width="1"/>
-    <text x="479" y="218" text-anchor="middle" class="mono" font-size="9.2" fill="#94a3b8">atomic_quota_reserve</text>
-    <text x="479" y="233" text-anchor="middle" class="sans" font-size="10.2" fill="#94a3b8">Race-free SQL RPC</text>
-    <text x="479" y="248" text-anchor="middle" class="sans" font-size="10.2" fill="#94a3b8">Auto-trips on abuse</text>
-
-    <g class="n3-ok-glow">
-      <rect x="414" y="262" width="130" height="26" rx="6" fill="#0c2a22" stroke="#10b981" stroke-width="1"/>
-      <text x="479" y="278.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7">✓ QUOTA OK</text>
-    </g>
+  <!-- Upper Safe Track -->
+  <!-- Layer 3: PG Isolation (x=578, y=110, w=158, h=112) -->
+  <g class="focus-safe">
+    <rect x="578" y="110" width="158" height="112" rx="10" fill="url(#cardGrad)" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.2"/>
+    <rect x="578" y="110" width="158" height="112" rx="10" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-width="1.5" filter="url(#glowEmerald)" class="t2"/>
+    <text x="657" y="130" text-anchor="middle" class="mono" font-size="8.5" font-weight="700" letter-spacing="0.05em" fill="#6ee7b7">LAYER 3 · EXECUTOR</text>
+    <text x="657" y="149" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#f1f5f9">PG Isolation</text>
+    <line x1="592" y1="158" x2="722" y2="158" stroke="#1f2d3d" stroke-width="1"/>
+    <text x="657" y="175" text-anchor="middle" class="mono" font-size="8.4" fill="#cbd5e1">BEGIN READ ONLY · timeout</text>
+    <text x="657" y="191" text-anchor="middle" class="mono" font-size="8.2" fill="#94a3b8">SET LOCAL ROLE + FORCE RLS</text>
+    <text x="657" y="207" text-anchor="middle" class="mono" font-size="8.4" fill="#6ee7b7">ROLLBACK in finally</text>
   </g>
 
-  <!-- NODE 4: PG Isolation (x=587, w=154) -->
-  <g class="skip-p1">
-    <rect x="587" y="148" width="154" height="156" rx="12" fill="url(#cardGrad)" stroke="#1f2d3d" stroke-width="1"/>
-    <rect x="587" y="148" width="154" height="156" rx="12" fill="#10b981" fill-opacity="0.05" stroke="#10b981" stroke-width="1.5" filter="url(#glowEmerald)" class="n4-ok-glow"/>
-
-    <text x="664" y="170" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#94a3b8">LAYER 3</text>
-    <text x="664" y="192" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#f1f5f9">PG Isolation</text>
-    <line x1="603" y1="202" x2="725" y2="202" stroke="#1f2d3d" stroke-width="1"/>
-    <text x="664" y="218" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">BEGIN READ ONLY</text>
-    <text x="664" y="233" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">SET LOCAL ROLE</text>
-    <text x="664" y="248" text-anchor="middle" class="sans" font-size="10.2" fill="#94a3b8">FORCE RLS + timeout</text>
-
-    <g class="n4-ok-glow">
-      <rect x="599" y="262" width="130" height="26" rx="6" fill="#0c2a22" stroke="#10b981" stroke-width="1"/>
-      <text x="664" y="278.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7">✓ FORCE RLS</text>
-    </g>
+  <!-- Database: PostgreSQL (x=762, y=110, w=154, h=112) -->
+  <g class="focus-safe">
+    <rect x="762" y="110" width="154" height="112" rx="10" fill="url(#cardGrad)" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="762" y="110" width="154" height="112" rx="10" fill="#10b981" fill-opacity="0.08" stroke="#10b981" stroke-width="1.6" filter="url(#glowEmerald)" class="t2"/>
+    <text x="839" y="130" text-anchor="middle" class="mono" font-size="8.5" font-weight="700" letter-spacing="0.06em" fill="#6ee7b7">DATABASE</text>
+    <text x="839" y="149" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#f1f5f9">PostgreSQL</text>
+    <line x1="776" y1="158" x2="902" y2="158" stroke="#1f2d3d" stroke-width="1"/>
+    <text x="839" y="177" text-anchor="middle" class="sans" font-size="9.6" fill="#94a3b8">Supabase / PG 16</text>
+    <rect x="782" y="189" width="114" height="20" rx="4" fill="#0c2a22" stroke="#10b981" stroke-opacity="0.65" stroke-width="0.9"/>
+    <text x="839" y="202" text-anchor="middle" class="mono" font-size="8.2" font-weight="700" fill="#6ee7b7">✓ SAFE ROWS</text>
   </g>
 
-  <!-- NODE 5: PostgreSQL (x=772, w=154) -->
-  <g class="skip-p1">
-    <rect x="772" y="148" width="154" height="156" rx="12" fill="url(#cardGrad)" stroke="#1f2d3d" stroke-width="1"/>
-    <rect x="772" y="148" width="154" height="156" rx="12" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-width="1.5" filter="url(#glowEmerald)" class="n5-ok-glow"/>
+  <!-- Lower Blocked Track: Blocked Before Query (x=578, y=252, w=194, h=114) -->
+  <g class="focus-block">
+    <rect x="578" y="252" width="194" height="114" rx="10" fill="url(#cardGrad)" stroke="#f43f5e" stroke-opacity="0.6" stroke-width="1.2"/>
+    <rect x="578" y="252" width="194" height="114" rx="10" fill="#f43f5e" fill-opacity="0.07" stroke="#f43f5e" stroke-width="1.6" filter="url(#glowRose)" class="t1"/>
+    <text x="675" y="274" text-anchor="middle" class="mono" font-size="8.4" font-weight="700" letter-spacing="0.04em" fill="#fda4af">✕ 0 SQL EXECUTIONS</text>
+    <text x="675" y="294" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#f1f5f9">Blocked Before Query</text>
 
-    <text x="849" y="170" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#6ee7b7">DATABASE</text>
-    <text x="849" y="192" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#f1f5f9">PostgreSQL</text>
-    <line x1="788" y1="202" x2="910" y2="202" stroke="#1f2d3d" stroke-width="1"/>
-    <text x="849" y="218" text-anchor="middle" class="sans" font-size="10.2" fill="#94a3b8">Supabase / PG 16</text>
-    <text x="849" y="233" text-anchor="middle" class="sans" font-size="10.2" fill="#94a3b8">Tenant RLS enforced</text>
-    <text x="849" y="248" text-anchor="middle" class="sans" font-size="10.2" fill="#94a3b8">Zero mutations</text>
+    <rect x="592" y="305" width="166" height="24" rx="5" fill="#2c1119" stroke="#f43f5e" stroke-opacity="0.5" stroke-width="0.9"/>
+    <text x="675" y="320.5" text-anchor="middle" class="mono" font-size="9.2" font-weight="700" fill="#fda4af">DROP TABLE / pg_roles</text>
 
-    <g class="n5-shielded">
-      <rect x="784" y="262" width="130" height="26" rx="6" fill="#162230" stroke="#475569" stroke-width="1"/>
-      <text x="849" y="278.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#cbd5e1">SHIELDED · 0 CALLS</text>
-    </g>
-    <g class="n5-ok-glow">
-      <rect x="784" y="262" width="130" height="26" rx="6" fill="#0c2a22" stroke="#10b981" stroke-width="1"/>
-      <text x="849" y="278.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7">✓ SAFE ROWS</text>
-    </g>
+    <text x="675" y="350" text-anchor="middle" class="sans" font-size="9.6" fill="#94a3b8">Query never runs in PG</text>
   </g>
 
-  <!-- Layer 4 card on Return Rail (x=360, y=342, w=380, h=46) -->
-  <g class="skip-p1">
-    <rect x="360" y="342" width="380" height="46" rx="10" fill="url(#cardGrad)" stroke="#1f2d3d" stroke-width="1"/>
-    <rect x="360" y="342" width="380" height="46" rx="10" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-width="1.4" filter="url(#glowEmerald)" class="l4-ok-glow"/>
-    <text x="550" y="361" text-anchor="middle" class="mono" font-size="10" font-weight="700" letter-spacing="0.03em" fill="#e2e8f0">LAYER 4 · Secret Redactor &amp; Untrusted Framing</text>
-    <text x="550" y="377" text-anchor="middle" class="sans" font-size="10" fill="#94a3b8">Strips passwords, JWTs, sbp_/sk- keys · marks rows untrusted</text>
+  <!-- Return Channel Pills -->
+  <g class="focus-safe">
+    <rect x="792" y="300" width="94" height="20" rx="10" fill="#0c261f" stroke="#10b981" stroke-opacity="0.65" stroke-width="0.9"/>
+    <text x="839" y="313" text-anchor="middle" class="mono" font-size="8.2" font-weight="700" fill="#6ee7b7">safe rows</text>
   </g>
 
-  <!-- Phase 1 Animated Return Path (Rose: Node 2 -> Node 1) -->
-  <path d="M 294 304 L 294 353 Q 294 365 282 365 L 121 365 Q 109 365 109 353 L 109 310"
-        fill="none" stroke="#f43f5e" stroke-width="2.2" marker-end="url(#arrowRose)" filter="url(#glowRose)" class="ret-p1"/>
-  <text x="201" y="406" text-anchor="middle" class="mono ret-p1-cap" font-size="10" font-weight="600" fill="#fb7185">Safe policy error · 0 DB calls</text>
+  <g class="focus-block">
+    <rect x="625" y="401" width="100" height="18" rx="9" fill="#2c1119" stroke="#f43f5e" stroke-opacity="0.7" stroke-width="0.9"/>
+    <text x="675" y="413" text-anchor="middle" class="mono" font-size="8.1" font-weight="700" fill="#fda4af">policy error</text>
+  </g>
 
-  <!-- Phase 2 Animated Return Path (Emerald: Node 5 -> Layer 4 -> Node 1) -->
-  <path d="M 849 304 L 849 353 Q 849 365 837 365 L 740 365"
-        fill="none" stroke="#10b981" stroke-width="2.2" filter="url(#glowEmerald)" class="ret-p2a"/>
-  <path d="M 360 365 L 121 365 Q 109 365 109 353 L 109 310"
-        fill="none" stroke="#10b981" stroke-width="2.2" marker-end="url(#arrowEmerald)" filter="url(#glowEmerald)" class="ret-p2b"/>
-  <text x="550" y="406" text-anchor="middle" class="mono ret-p2-cap" font-size="10" font-weight="600" fill="#34d399">Safe JSON rows · secrets redacted · tx rolled back</text>
+  <rect x="39" y="401" width="142" height="18" rx="9" fill="#0d2130" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="0.9"/>
+  <text x="110" y="413" text-anchor="middle" class="mono" font-size="8.1" font-weight="700" fill="#7dd3fc">clean JSON response</text>
+
+  <!-- Zone 2: Layer 4 Card (x=244, y=452, w=486, h=72) -->
+  <g>
+    <rect x="244" y="452" width="486" height="72" rx="10" fill="url(#cardGrad)" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
+    <rect x="244" y="452" width="486" height="72" rx="10" fill="#f43f5e" fill-opacity="0.05" stroke="#f43f5e" stroke-width="1.5" filter="url(#glowRose)" class="t1"/>
+    <rect x="244" y="452" width="486" height="72" rx="10" fill="#10b981" fill-opacity="0.05" stroke="#10b981" stroke-width="1.5" filter="url(#glowEmerald)" class="t2"/>
+    <text x="487" y="474" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" letter-spacing="0.03em" fill="#f1f5f9">LAYER 4 · Secret Redactor &amp; Untrusted Framing</text>
+    <text x="487" y="492" text-anchor="middle" class="sans" font-size="9.9" fill="#94a3b8">formatSafeError() strips connection strings, passwords, JWTs, sbp_/sk- keys</text>
+    <text x="487" y="510" text-anchor="middle" class="mono" font-size="8.8" fill="#7dd3fc">Frames returned rows as untrusted data · maps PG error codes safely</text>
+  </g>
 
   <!-- Bottom cycle progress bar -->
-  <rect x="32" y="426" width="896" height="2.5" rx="1.25" fill="#172230"/>
-  <rect x="32" y="426" width="0" height="2.5" rx="1.25" fill="#f43f5e" class="prog-p1"/>
-  <rect x="32" y="426" width="0" height="2.5" rx="1.25" fill="#10b981" class="prog-p2"/>
+  <rect x="28" y="554" width="904" height="2.5" rx="1.25" fill="#172230"/>
+  <rect x="28" y="554" width="0" height="2.5" rx="1.25" fill="#f43f5e" class="prog-t1"/>
+  <rect x="28" y="554" width="0" height="2.5" rx="1.25" fill="#10b981" class="prog-t2"/>
 </svg>
