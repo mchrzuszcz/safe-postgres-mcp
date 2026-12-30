@@ -2,6 +2,8 @@
 
 Read-only PostgreSQL and Supabase MCP server that blocks mutations, enforces Row Level Security (RLS), caps rows, and stops runaway queries.
 
+![safe-postgres-mcp 4-layer read-only defense workflow](docs/workflow.svg)
+
 ## What Problem This Solves
 
 You want Claude Code, Cursor, or Codex to inspect your database schema, run read-only checks, and explain slow queries. Giving an agent a raw SQL tool is risky: a hallucination or a prompt injection hidden inside user-generated table text can try to delete rows, read system tables, dump millions of records, or leak another tenant's data.
@@ -63,20 +65,6 @@ All 5 tools are annotated with `readOnlyHint: true`, `destructiveHint: false`, `
 | `describe_table` | Returns columns, types, nullability, defaults, primary keys, and RLS status. | `table`, `schema?` |
 | `query_readonly` | Executes a validated single `SELECT` inside a read-only transaction with row caps and timeout. | `sql`, `maxRows?` |
 | `explain_query` | Returns `EXPLAIN (FORMAT JSON)` plan for a validated `SELECT` (never `ANALYZE`). | `sql` |
-
-## Architecture
-
-```mermaid
-flowchart LR
-  Agent["AI Agent (MCP Client)"] -->|"JSON-RPC stdio"| Server["MCP Server (src/mcp/server.ts)"]
-  Server --> Policy["Policy Engine + Kill Switch"]
-  Policy --> Quota["atomic_quota_reserve RPC (SECURITY DEFINER)"]
-  Server --> Guard["SQL AST Guard (pgsql-ast-parser)"]
-  Guard --> Exec["PgExecutor: READ ONLY + timeout + SET LOCAL ROLE"]
-  Exec --> PG["PostgreSQL / Supabase"]
-  Exec --> Redact["Secret Redactor & Error Mapper"]
-  Redact --> Agent
-```
 
 ## Database Migrations (Supabase / PostgreSQL)
 
